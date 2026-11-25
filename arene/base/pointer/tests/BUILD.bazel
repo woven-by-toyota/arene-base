@@ -19,6 +19,7 @@ cc_test_with_variants(
         "//arene/base/stdlib_choice:is_trivially_copyable",
         "//arene/base/stdlib_choice:remove_reference",
         "//arene/base/stdlib_choice:tuple",
+        "//arene/base/testing:gtest",
         "//testlibs:test_main",
     ],
 )
