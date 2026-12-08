@@ -119,6 +119,7 @@ cc_library_with_variants(
         "//arene/base:constraints",
         "//arene/base/stdlib_choice:enable_if",
         "//arene/base/stdlib_choice:is_integral",
+        "//arene/base/stdlib_choice:is_signed",
     ],
 )
 

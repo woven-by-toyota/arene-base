@@ -12,6 +12,7 @@
 #include "arene/base/math/abs.hpp"
 #include "arene/base/stdlib_choice/enable_if.hpp"
 #include "arene/base/stdlib_choice/is_integral.hpp"
+#include "arene/base/stdlib_choice/is_signed.hpp"
 
 namespace arene {
 namespace base {
@@ -22,10 +23,17 @@ namespace base {
 /// @param rhs Second value
 /// @return Integral value that is GCD of @c lhs and @c rhs . If either @c lhs or @c rhs is @c 0 , then the absolute
 ///          value of the non-zero operand is returned. If both are @c 0 , then returns @c 0 .
+/// @pre The result must be representable in @c Integral (e.g. <tt>gcd(INT_MIN, 0)</tt> is not), else
+///      @c ARENE_PRECONDITION violation.
 template <typename Integral, constraints<std::enable_if_t<std::is_integral<Integral>::value> > = nullptr>
 constexpr auto gcd(Integral lhs, Integral rhs) noexcept -> Integral {
   while (rhs != Integral{}) {
-    Integral tmp{lhs % rhs};
+    // Any value modulo -1 is 0, but for a signed type lhs % -1 overflows when lhs is the minimum value (and traps
+    // with SIGFPE on x86), so that case is handled without performing the division.
+    Integral const tmp{
+        (std::is_signed<Integral>::value && (rhs == static_cast<Integral>(-1))) ? Integral{}
+                                                                               : static_cast<Integral>(lhs % rhs)
+    };
     lhs = rhs;
     rhs = tmp;
   }
