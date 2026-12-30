@@ -200,6 +200,27 @@ CONDITIONALLY_CONSTEXPR_TYPED_TEST(
   }
 }
 
+/// @test @c ulp_tolerance comparisons come back false without crashing when the signed difference is the most negative
+/// value of the tolerance type, which has no positive counterpart
+CONDITIONALLY_CONSTEXPR_TYPED_TEST(
+    UlpTolerance,
+    MostNegativeDifferenceIsJustNormallyFalse,
+    ARENE_IS_ON(ARENE_HAS_CONSTEXPR_BIT_CAST)
+) {
+  constexpr TypeParam zero{};
+  constexpr TypeParam two{2.0};
+  constexpr TypeParam denorm_min = std::numeric_limits<TypeParam>::denorm_min();
+
+  // 2.0 and -2.0 are 2^31 ULPs apart as 32-bit floats, and 2^63 ULPs apart as 64-bit floats.
+  CONSTEXPR_ASSERT_FALSE(ulp_tolerance(std::int32_t{1})(two, -two));
+  CONSTEXPR_ASSERT_FALSE(ulp_tolerance(std::int32_t{1})(-two, two));
+  CONSTEXPR_ASSERT_FALSE(ulp_tolerance(std::int64_t{1})(two, -two));
+  CONSTEXPR_ASSERT_FALSE(ulp_tolerance(std::int64_t{1})(-two, two));
+
+  CONSTEXPR_ASSERT_FALSE(ulp_tolerance(std::int8_t{1})(128 * denorm_min, zero));
+  CONSTEXPR_ASSERT_FALSE(ulp_tolerance(std::int8_t{1})(zero, 128 * denorm_min));
+}
+
 /// @test @c ulp_tolerance comparisons come back false when the difference is larger than the tolerance type can hold
 CONDITIONALLY_CONSTEXPR_TEST(UlpTolerance, DoubleDifferenceOverflowsEasily, ARENE_IS_ON(ARENE_HAS_CONSTEXPR_BIT_CAST)) {
   constexpr double zero{};
