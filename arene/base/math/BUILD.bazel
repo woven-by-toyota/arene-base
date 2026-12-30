@@ -203,7 +203,6 @@ cc_library_with_variants(
         "ulp_tolerance.hpp",
     ],
     deps = [
-        ":abs_cpo",
         ":ulp_distance",
         "//arene/base:constraints",
         "//arene/base/compiler_support:cpp14_inline",

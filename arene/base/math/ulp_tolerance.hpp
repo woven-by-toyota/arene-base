@@ -7,7 +7,6 @@
 
 #include "arene/base/compiler_support/cpp14_inline.hpp"
 #include "arene/base/constraints/constraints.hpp"
-#include "arene/base/math/abs_cpo.hpp"
 #include "arene/base/math/ulp_distance.hpp"
 #include "arene/base/stdlib_choice/enable_if.hpp"
 #include "arene/base/stdlib_choice/is_integral.hpp"
@@ -45,15 +44,17 @@ class ulp_tolerance_comparator {
   /// @return @c true iff the absolute ULP difference between @c left and @c right is less than or equal to @c tolerance
   template <typename T, constraints<std::enable_if_t<::arene::base::enable_ulp_distance_comparable<T>>> = nullptr>
   constexpr auto operator()(T left, T right) const noexcept -> bool {
-    auto const distance_result = ulp_distance<std::make_signed_t<UlpCount>>(left, right);
+    // Passing the smaller argument first makes the distance non-negative. A negative distance can be the most negative
+    // value, for which abs is out of bounds.
+    constexpr auto signed_distance = ulp_distance<std::make_signed_t<UlpCount>>;
+    auto const distance_result = (right < left) ? signed_distance(right, left) : signed_distance(left, right);
     if (distance_result.has_error()) {
       // This can happen if the arguments are unordered (e.g. NaNs) or their distance is too big to represent.
       // In either case, it's fair treat these as not within tolerance.
       return false;
     }
 
-    // This abs is guaranteed not to go out of bounds because ulp_distance is never the most negative value.
-    return cmp_less_equal(math::abs(*distance_result), tolerance_);
+    return cmp_less_equal(*distance_result, tolerance_);
   }
 };
 // parasoft-end-suppress AUTOSAR-A14_5_1-a
